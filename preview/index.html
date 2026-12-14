@@ -1,0 +1,292 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>声波回响 · EchoMusic 1:1 预览与动效调校</title>
+    <style>
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+      html,
+      body {
+        width: 100%;
+        height: 100%;
+        overflow: hidden;
+        background: #0d0703;
+        color: #f9e4d2;
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+      }
+
+      /* 舞台层：与插件 SKIN_CSS 1:1 同源样式 */
+      .esr-skin {
+        position: fixed;
+        inset: 0;
+        width: 100vw;
+        height: 100vh;
+        overflow: hidden;
+        user-select: none;
+        background: #6b3b18;
+        font-family: "Source Han Serif SC", "Noto Serif SC", "Songti SC", "STSong", "FZShuSong-Z01", "SimSun", Georgia, serif;
+      }
+      .esr-canvas {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        display: block;
+      }
+      .esr-stage {
+        position: absolute;
+        inset: 0;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        padding: 64px 10% 88px;
+        pointer-events: none;
+        overflow: hidden;
+      }
+      .esr-lyric-viewport {
+        position: relative;
+        width: 100%;
+        min-height: 240px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+      .esr-lyric-layer {
+        position: absolute;
+        inset: 0;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        will-change: opacity, filter, transform;
+      }
+      .esr-echo-text {
+        position: absolute;
+        left: 50%;
+        top: 50%;
+        transform: translate(-50%, -50%) scale(var(--esr-echo-scale, 1));
+        font-size: calc(var(--esr-font-size, 56px) * 2.72);
+        font-weight: 700;
+        line-height: 1.05;
+        letter-spacing: 0.04em;
+        white-space: nowrap;
+        color: var(--esr-echo-color, rgba(58, 24, 3, 0.62));
+        mix-blend-mode: multiply;
+        text-align: center;
+        pointer-events: none;
+      }
+      .esr-fg-text {
+        position: relative;
+        z-index: 2;
+        font-size: var(--esr-font-size, 56px);
+        font-weight: 600;
+        line-height: 1.32;
+        text-align: center;
+        color: var(--esr-lyric-color, #fbb78d);
+        text-shadow:
+          0 2px 10px var(--esr-lyric-shadow, rgba(38, 14, 2, 0.42)),
+          0 0 22px var(--esr-lyric-glow, rgba(255, 192, 142, 0.32));
+        white-space: nowrap;
+        word-break: keep-all;
+        max-width: none;
+        padding: 0 12px;
+        text-indent: var(--esr-fg-spacing, 0.06em);
+      }
+      .esr-sub-text {
+        position: relative;
+        z-index: 2;
+        margin-top: 14px;
+        font-size: clamp(14px, calc(var(--esr-font-size, 56px) * 0.34), 24px);
+        font-weight: 400;
+        line-height: 1.45;
+        letter-spacing: 0.08em;
+        text-align: center;
+        color: var(--esr-sub-color, rgba(251, 195, 158, 0.72));
+        text-shadow: 0 1px 8px rgba(24, 9, 0, 0.48);
+        max-width: 78%;
+      }
+      .esr-track-meta {
+        position: absolute;
+        left: 50%;
+        bottom: 13%;
+        transform: translateX(-50%);
+        z-index: 3;
+        font-size: clamp(13px, 1.55vw, 20px);
+        font-style: italic;
+        letter-spacing: 0.08em;
+        color: var(--esr-meta-color, rgba(246, 190, 150, 0.56));
+        text-shadow: 0 1px 10px rgba(24, 9, 0, 0.45);
+        white-space: nowrap;
+        pointer-events: none;
+        transition: opacity 0.8s ease;
+      }
+      .esr-track-meta.is-hidden {
+        opacity: 0;
+      }
+
+      /* 悬浮调校控制条（clean=1 或按 H 可彻底隐藏以便 1:1 纯净截图校验） */
+      .hud {
+        position: fixed;
+        left: 20px;
+        right: 20px;
+        bottom: 18px;
+        z-index: 50;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 12px;
+        padding: 12px 16px;
+        border-radius: 14px;
+        background: rgba(18, 9, 3, 0.72);
+        backdrop-filter: blur(18px);
+        border: 1px solid rgba(255, 205, 160, 0.16);
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", sans-serif;
+        font-size: 12px;
+        transition: opacity 0.35s ease, transform 0.35s ease;
+      }
+      .hud.is-hidden {
+        opacity: 0;
+        transform: translateY(16px);
+        pointer-events: none;
+      }
+      .hud button,
+      .hud select,
+      .hud label.btn {
+        appearance: none;
+        border: 1px solid rgba(255, 205, 160, 0.22);
+        background: rgba(255, 205, 160, 0.1);
+        color: #fce5d2;
+        padding: 6px 11px;
+        border-radius: 8px;
+        cursor: pointer;
+        font-size: 12px;
+      }
+      .hud button:hover,
+      .hud select:hover,
+      .hud label.btn:hover {
+        background: rgba(255, 205, 160, 0.2);
+      }
+      .hud select option {
+        background: #231208;
+        color: #fce5d2;
+      }
+      .hud input[type="range"] {
+        accent-color: #e07c37;
+        vertical-align: middle;
+      }
+      .hud .group {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+      }
+      .hud .timeline {
+        flex: 1 1 200px;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+      .hud .timeline input {
+        flex: 1;
+      }
+      .hud .mono {
+        font-variant-numeric: tabular-nums;
+        opacity: 0.85;
+      }
+      .hud-badge {
+        position: fixed;
+        top: 14px;
+        left: 18px;
+        z-index: 40;
+        padding: 5px 10px;
+        border-radius: 999px;
+        background: rgba(18, 9, 3, 0.52);
+        border: 1px solid rgba(255, 205, 160, 0.16);
+        font-size: 11px;
+        color: rgba(252, 224, 196, 0.82);
+        transition: opacity 0.35s ease;
+      }
+      .hud-badge.is-hidden {
+        opacity: 0;
+        pointer-events: none;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="skin" class="esr-skin">
+      <canvas id="rippleCanvas" class="esr-canvas"></canvas>
+      <div class="esr-stage">
+        <div class="esr-lyric-viewport">
+          <div id="exitingLayer" class="esr-lyric-layer" style="display: none">
+            <div id="exitingEcho" class="esr-echo-text"></div>
+            <div id="exitingFg" class="esr-fg-text"></div>
+            <div id="exitingSub" class="esr-sub-text"></div>
+          </div>
+          <div id="activeLayer" class="esr-lyric-layer" style="display: none">
+            <div id="activeEcho" class="esr-echo-text"></div>
+            <div id="activeFg" class="esr-fg-text"></div>
+            <div id="activeSub" class="esr-sub-text"></div>
+          </div>
+        </div>
+      </div>
+      <div id="trackMeta" class="esr-track-meta">《爱河》DJ版 / 蒋雪儿Snow.J</div>
+    </div>
+
+    <div id="hudBadge" class="hud-badge">WebGL2 · 按 H 隐藏/显示控制栏</div>
+
+    <div id="hud" class="hud">
+      <button id="playBtn" type="button">暂停</button>
+      <button id="beatBtn" type="button">开启 DJ 鼓点音频</button>
+      <label class="btn">
+        加载本地音频/视频
+        <input id="fileInput" type="file" accept="audio/*,video/*" style="display: none" />
+      </label>
+
+      <div class="timeline">
+        <span id="timeLabel" class="mono">00:00.0</span>
+        <input id="scrub" type="range" min="0" max="24.5" step="0.05" value="0" />
+        <span class="mono">00:24.5</span>
+      </div>
+
+      <div class="group">
+        <span>配色</span>
+        <select id="colorMode">
+          <option value="amber" selected>视频原版 · 暖琥珀橙</option>
+          <option value="gold">鎏金黑胶</option>
+          <option value="crimson">绯红落日</option>
+          <option value="indigo">深海靛蓝</option>
+          <option value="emerald">翡翠林雾</option>
+          <option value="violet">暮光紫韵</option>
+          <option value="custom">自定义色相</option>
+        </select>
+        <input id="hueSlider" type="range" min="0" max="360" value="25" style="width: 72px; display: none" />
+      </div>
+
+      <div class="group">
+        <span>波纹</span>
+        <input id="rippleSlider" type="range" min="20" max="160" value="100" style="width: 68px" />
+      </div>
+
+      <div class="group">
+        <span>律动</span>
+        <input id="sensSlider" type="range" min="0" max="160" value="75" style="width: 68px" />
+      </div>
+
+      <div class="group">
+        <span>重影</span>
+        <select id="echoMode">
+          <option value="prefix" selected>开篇词组 (1:1)</option>
+          <option value="full">完整歌词</option>
+          <option value="off">关闭</option>
+        </select>
+      </div>
+    </div>
+
+    <script type="module" src="./preview.js"></script>
+  </body>
+</html>

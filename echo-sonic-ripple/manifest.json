@@ -1,0 +1,16 @@
+{
+  "id": "echo-sonic-ripple",
+  "name": "声波回响",
+  "version": "1.0.0",
+  "description": "1:1 复刻经典双侧 3D 椭圆声波同心环与居中宋体宽字距模糊收拢歌词皮肤：支持专辑封面自适应左暗右亮光场、实时音频频谱鼓点驱动、超大深色虚化重影字、极简自动隐控与桌面壁纸模式。",
+  "author": "Leo & EchoMusic Community",
+  "icon": "icon.svg",
+  "main": "index.js",
+  "capabilities": {
+    "lyricsPage": true,
+    "audioSpectrum": true
+  },
+  "requires": {
+    "echoMusicVersion": ">=2.2.9-beta.6"
+  }
+}

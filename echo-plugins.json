@@ -1,0 +1,21 @@
+{
+  "name": "声波回响 · EchoMusic 插件源",
+  "homepage": "https://github.com/glowing-heart/echo-sonic-ripple",
+  "plugins": [
+    {
+      "id": "echo-sonic-ripple",
+      "path": "echo-sonic-ripple",
+      "homepage": "https://github.com/glowing-heart/echo-sonic-ripple/tree/main/echo-sonic-ripple",
+      "tags": [
+        "lyrics",
+        "lyrics-page",
+        "visualizer",
+        "audio-spectrum",
+        "theme",
+        "皮肤",
+        "歌词",
+        "声波"
+      ]
+    }
+  ]
+}

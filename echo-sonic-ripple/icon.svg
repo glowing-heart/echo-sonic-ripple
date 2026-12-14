@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#3c1f0d"/>
+      <stop offset="50%" stop-color="#915223"/>
+      <stop offset="100%" stop-color="#e07c37"/>
+    </linearGradient>
+    <clipPath id="round">
+      <rect width="128" height="128" rx="28" ry="28"/>
+    </clipPath>
+  </defs>
+  <g clip-path="url(#round)">
+    <rect width="128" height="128" fill="url(#bg)"/>
+    <g fill="none">
+      <ellipse cx="0" cy="64" rx="40" ry="88" stroke="#281105" stroke-width="6" opacity="0.45"/>
+      <ellipse cx="0" cy="64" rx="24" ry="54" stroke="#b96d36" stroke-width="3.2" opacity="0.55"/>
+      <ellipse cx="0" cy="64" rx="12" ry="28" stroke="#f6ba86" stroke-width="1.4" opacity="0.78"/>
+      <ellipse cx="128" cy="64" rx="40" ry="88" stroke="#f5a25b" stroke-width="6" opacity="0.45"/>
+      <ellipse cx="128" cy="64" rx="24" ry="54" stroke="#a6521b" stroke-width="3.2" opacity="0.4"/>
+      <ellipse cx="128" cy="64" rx="12" ry="28" stroke="#ffe1c2" stroke-width="1.5" opacity="0.9"/>
+    </g>
+    <text x="64" y="79" text-anchor="middle" font-family="'Noto Serif SC','Songti SC','STSong',serif" font-size="44" font-weight="700" fill="#461e04" opacity="0.55">声</text>
+    <text x="64" y="72" text-anchor="middle" font-family="'Noto Serif SC','Songti SC','STSong',serif" font-size="22" font-weight="600" letter-spacing="2" fill="#fce0c4">声波</text>
+  </g>
+</svg>
